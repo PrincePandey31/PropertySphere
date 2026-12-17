@@ -16,6 +16,14 @@ async function proxy(
   const token = req.cookies.get("ps_session")?.value;
   const route = path.join("/");
   try {
+    let body:string|undefined;
+    if(req.method!=="GET"){
+      const max=/^leases\/[a-f0-9-]+\/documents$/.test(route)?3*1024*1024:32768;
+      if(Number(req.headers.get("content-length"))>max)return new Response(null,{status:413});
+      const reader=req.body?.getReader();const chunks:Uint8Array[]=[];let size=0;
+      if(reader){while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();return new Response(null,{status:413});}chunks.push(value);}}
+      body=Buffer.concat(chunks).toString("utf8");
+    }
     const result = await fetch(
       (process.env.API_INTERNAL_URL || "http://127.0.0.1:5286") +
         "/api/v1/" +
@@ -27,7 +35,7 @@ async function proxy(
           "Content-Type": "application/json",
           Authorization: "Bearer " + (token || ""),
         },
-        body: req.method === "GET" ? undefined : await req.text(),
+        body,
         cache: "no-store",
         signal: AbortSignal.timeout(9000),
       },

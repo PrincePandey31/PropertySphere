@@ -1,4 +1,8 @@
 import { DomainError } from "./lifecycle-rules.js";
+import swaggerUi from "swagger-ui-express";
+import { readFileSync } from "node:fs";
+const spec=JSON.parse(readFileSync(new URL("../../../docs/api/openapi.json",import.meta.url),"utf8"));
+import { webhook } from "./integrations.js";
 import { routes } from "./routes.js";
 import { PrismaClient } from "@prisma/client";
 import { ZodError } from "zod";
@@ -48,7 +52,11 @@ export function createApp(deps: Dependencies, db?: PrismaClient) {
     });
     next();
   });
+  if (db) app.post("/api/v1/webhooks/sandbox", express.raw({type:"application/json",limit:"32kb"}), webhook(db));
+  app.use("/api/v1/leases/:id/documents",express.json({limit:"3mb"}));
   app.use(express.json({ limit: "32kb" }));
+  app.get("/openapi.json",(_req,res)=>res.json(spec));
+  app.use("/docs",swaggerUi.serve,swaggerUi.setup(spec));
   app.get("/health", (_req, res) => {
     res.json({ status: "ok", service: "propertysphere-api" });
   });
@@ -64,7 +72,7 @@ export function createApp(deps: Dependencies, db?: PrismaClient) {
     });
   });
   app.get("/api/v1", (_req, res) => {
-    res.json({ name: "PropertySphere", version: "0.4.0", phase: 4 });
+    res.json({ name: "PropertySphere", version: "0.5.0", phase: 5 });
   });
   if (db) app.use("/api/v1", routes(db));
   app.use((_req, res) => {

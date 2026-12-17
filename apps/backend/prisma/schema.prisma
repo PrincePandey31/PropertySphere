@@ -86,6 +86,9 @@ enum PaymentStatus {
 
 model User {
   sessions Session[]
+  paymentIntents PaymentIntent[]
+  signatureEnvelopes SignatureEnvelope[]
+  notifications Notification[]
   id           String      @id @default(uuid()) @db.Uuid
   email        String      @unique
   displayName  String
@@ -247,6 +250,7 @@ model Lease {
   tenant        User @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   application   RentalApplication @relation(fields: [applicationId, unitId, tenantId], references: [id, unitId, applicantId], onDelete: Restrict, map: "lease_application_identity_fk")
   renewals      LeaseRenewal[]
+  envelopes     SignatureEnvelope[]
   occupants     Occupant[]
   rent          RentSchedule[]
   deposit       Deposit?
@@ -276,6 +280,7 @@ model RentSchedule {
   status    RentStatus @default(PENDING)
   lease     Lease @relation(fields: [leaseId], references: [id], onDelete: Restrict)
   payments  Payment[]
+  intents   PaymentIntent[]
   @@unique([leaseId, dueOn])
   @@index([status, dueOn])
 }
@@ -327,6 +332,9 @@ model Document {
   leaseId     String @db.Uuid
   ownerId     String @db.Uuid
   storageKey  String @unique
+  filename String?
+  sha256 String?
+  size Int?
   contentType String
   createdAt   DateTime @default(now())
   lease       Lease @relation(fields: [leaseId], references: [id], onDelete: Restrict)
@@ -359,4 +367,70 @@ model LeaseRenewal {
   acceptedAt  DateTime?
   lease       Lease @relation(fields: [leaseId], references: [id], onDelete: Restrict)
   @@index([leaseId])
+}
+
+enum GatewayStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CONFLICT
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model PaymentIntent {
+  id String @id @default(uuid()) @db.Uuid
+  rentId String @db.Uuid
+  userId String @db.Uuid
+  amount Decimal @db.Decimal(12,2)
+  currency String @db.VarChar(3)
+  status GatewayStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  completedAt DateTime?
+  rent RentSchedule @relation(fields:[rentId],references:[id],onDelete:Restrict)
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  @@index([rentId])
+  @@index([userId])
+}
+
+model SignatureEnvelope {
+  id String @id @default(uuid()) @db.Uuid
+  leaseId String @db.Uuid
+  signerId String @db.Uuid
+  termsDigest String
+  status GatewayStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  completedAt DateTime?
+  lease Lease @relation(fields:[leaseId],references:[id],onDelete:Restrict)
+  signer User @relation(fields:[signerId],references:[id],onDelete:Restrict)
+  @@index([leaseId])
+  @@index([signerId])
+}
+
+model GatewayEvent {
+  id String @id @db.Uuid
+  payloadHash String
+  outcome String
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  dedupeKey String @unique
+  kind String
+  message String
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  delivery DeliveryStatus @default(PENDING)
+  attempts Int @default(0)
+  nextAttempt DateTime @default(now())
+  deliveredAt DateTime?
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  @@index([userId, createdAt])
+  @@index([delivery,nextAttempt])
 }

@@ -1,3 +1,4 @@
+import { integrations } from "./integrations.js";
 import { insights } from "./insights.js";
 import { Router } from "express";
 import { lifecycleRoutes } from "./lifecycle.js";
@@ -238,6 +239,7 @@ export function routes(db: PrismaClient) {
     if (!doc) return res.sendStatus(404);
     res.json(doc);
   });
+  r.use(integrations(db));
   r.use(insights(db));
   r.use(lifecycleRoutes(db));
   r.use((_, res, next) =>

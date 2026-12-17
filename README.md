@@ -118,3 +118,6 @@ Check the remote before pushing if a repository already exists. Complete the bra
 ## Limitations
 
 All components are local development scaffolding. The database and Redis are loopback-only. Redis is deliberately unauthenticated for this isolated local setup and must be secured before deployment. No real property records, signatures, legal contracts or financial transactions are used. Phase 2 will establish application identities, refresh/revocation and authorization rules before exposing private resources.
+
+## Phase 5 — Integrations and quality gates
+The Phase 5 upgrade adds signed synthetic payment and signature callbacks, private PDF storage, persisted in-app notifications, a delivery worker, OpenAPI/Swagger, Docker images and CI. See [Phase 5 setup and demo walkthrough](docs/phase5.md). The system still uses synthetic data. Real payments, legally valid electronic signatures and actual email/SMS are not implemented.

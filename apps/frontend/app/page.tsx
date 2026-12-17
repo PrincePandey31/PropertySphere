@@ -23,6 +23,9 @@ const labels: Record<string, string> = {
   analytics: "Overview",
   maintenance: "Repairs",
   assignments: "Property team",
+  "payment-intents": "Sandbox payments",
+  signatures: "E-sign sandbox",
+  documents: "Private documents",
 };
 const sales = ["inquiries", "visits", "applications"],
   finance = ["leases", "renewals", "rent", "payments", "deposits"];
@@ -33,15 +36,16 @@ const owner = [
   ...sales,
   ...finance,
   "maintenance",
+  "payment-intents", "signatures", "documents", "notifications",
   "search",
 ];
 const nav: Record<string, string[]> = {
   ADMIN: owner,
   OWNER: owner,
-  BROKER: [...sales, "properties", "inventory", "search"],
-  TENANT: [...finance, "maintenance", "search", ...sales],
-  PROSPECT: ["search", ...sales, "leases", "deposits"],
-  FACILITY: ["maintenance", "properties"],
+  BROKER: [...sales, "properties", "inventory", "search", "notifications"],
+  TENANT: [...finance, "payment-intents", "signatures", "documents", "notifications", "maintenance", "search", ...sales],
+  PROSPECT: ["search", ...sales, "leases", "deposits", "signatures", "notifications"],
+  FACILITY: ["maintenance", "properties", "notifications"],
 };
 const names: Record<string, string> = {
   ADMIN: "Administrator",
@@ -96,7 +100,7 @@ async function api(path: string, method = "GET", body?: Row) {
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
   });
-  const d = r.status === 204 ? {} : await r.json();
+  const d = r.status === 204 ? {} : await r.json().catch(()=>({error:{code:r.status===413?"PAYLOAD_TOO_LARGE":"REQUEST_FAILED"}}));
   if (!r.ok)
     throw Error((d.error?.code || "Request failed").replaceAll("_", " "));
   return d;
@@ -190,6 +194,12 @@ function Workspace() {
         const body = { ...action.body };
         for (const [k, v] of form.entries()) {
           if (!v) continue;
+          if(k==="pdf" && v instanceof File){
+            if(!v.size || v.size>2*1024*1024) throw Error("Choose a PDF up to 2 MiB");
+            const bytes=new Uint8Array(await v.arrayBuffer()); let binary="";
+            for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+            body.filename=v.name;body.content=btoa(binary);continue;
+          }
           body[k] = numbers.includes(k)
             ? z.coerce.number().finite().parse(v)
             : k === "scheduledAt"
@@ -392,9 +402,9 @@ function Workspace() {
           )}
         {current === "leases" && (
           <>
-            {buyer &&
-              s === "DRAFT" &&
-              btn("Accept sandbox lease", url + "/sign", [], { accept: true })}
+            {own && s === "DRAFT" && btn("Issue sandbox signature",url+"/signatures")}
+            {buyer && s === "DRAFT" && <button onClick={()=>go("signatures")}>Open signature inbox</button>}
+            {own && btn("Upload PDF",url+"/documents",["pdf"])}
             {own && s === "SIGNED" && (
               <>
                 {x.deposit?.status === "PENDING" &&
@@ -446,6 +456,20 @@ function Workspace() {
             ["reference"],
             { amount: Number(x.amount) },
           )}
+        {current==="rent" && role==="TENANT" && ["PENDING","OVERDUE"].includes(s) && btn("Create sandbox payment",url+"/payment-intents")}
+        {current==="payment-intents" && role==="TENANT" && s==="PENDING" && <>
+          {btn("Simulate successful payment",url+"/simulate",[],{outcome:"SUCCEEDED"})}
+          {btn("Simulate failed payment",url+"/simulate",[],{outcome:"FAILED"})}
+        </>}
+        {current==="signatures" && buyer && s==="PENDING" && <>
+          {btn("Accept sandbox signature",url+"/simulate",[],{outcome:"SUCCEEDED"})}
+          {btn("Decline sandbox signature",url+"/simulate",[],{outcome:"FAILED"})}
+        </>}
+        {current==="notifications" && !x.readAt && btn("Mark read",url+"/read",[],{},"PATCH")}
+        {current==="documents" && x.filename && <button onClick={async()=>{
+          try{const d=await api(url+"/content");const bytes=Uint8Array.from(atob(d.content),c=>c.charCodeAt(0));const link=document.createElement("a");const blob=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));link.href=blob;link.download=d.filename;link.click();setTimeout(()=>URL.revokeObjectURL(blob),1000);}
+          catch(e){setError((e as Error).message);}
+        }}>Download PDF</button>}
         {current === "deposits" && own && (
           <>
             {s === "PENDING" &&
@@ -709,7 +733,7 @@ function Workspace() {
                       x.unit?.property?.name ||
                       x.lease?.unit?.property?.name ||
                       x.code ||
-                      x.reference ||
+                      x.reference || x.filename || x.kind ||
                       words(current) + " · " + x.id.slice(-6)}
                   </h3>
                   <p>
@@ -747,7 +771,7 @@ function Workspace() {
                     "dueOn",
                     "scheduledAt",
                     "leaseId",
-                    "rentScheduleId",
+                    "rentScheduleId", "rentId",
                   ].map(
                     (k) =>
                       x[k] != null && (
@@ -770,6 +794,8 @@ function Workspace() {
                         </div>
                       ),
                   )}
+                  {current==="signatures" && x.lease && <p>{x.lease.startsOn.slice(0,10)} to {x.lease.endsOn.slice(0,10)} · {money(x.lease.monthlyRent)}/month · Deposit {money(x.lease.deposit?.amount ?? 0)}</p>}
+                  {current==="notifications" && <p>{x.readAt?"Read":"Unread"} · Delivery {x.delivery}</p>}
                   {x.deposit && (
                     <p>
                       Deposit {money(x.deposit.amount)} · {x.deposit.status}
@@ -855,7 +881,7 @@ function Workspace() {
                   <label key={f}>
                     {words(k)}
                     {!required && " (optional)"}
-                    {opts ? (
+                    {k==="pdf" ? <input name="pdf" type="file" accept=".pdf,application/pdf" required/> : opts ? (
                       <select name={k} required={required}>
                         {!required && <option value="">Keep existing</option>}
                         {opts.split("|").map((o) => (
