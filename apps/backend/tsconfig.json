@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "prisma/seed.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "prisma/*.ts"]
 }

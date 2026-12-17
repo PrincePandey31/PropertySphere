@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { lifecycleRoutes } from "./lifecycle.js";
 import { rateLimit } from "express-rate-limit";
 import { PrismaClient, Prisma } from "@prisma/client";
 import { z } from "zod";
@@ -193,9 +194,12 @@ export function routes(db: PrismaClient) {
           monthlyRent: true,
           unit: {
             select: {
+              id: true,
               bedrooms: true,
               areaSqFt: true,
-              property: { select: { city: true, currency: true } },
+              property: {
+                select: { id: true, name: true, city: true, currency: true },
+              },
             },
           },
         },
@@ -230,20 +234,19 @@ export function routes(db: PrismaClient) {
     if (!doc) return res.sendStatus(404);
     res.json(doc);
   });
+  r.use(lifecycleRoutes(db));
   r.use((_, res, next) =>
     res.locals.session.user.role === "OWNER" ? next() : res.sendStatus(403),
   );
   r.post("/properties", async (req, res) =>
-    res
-      .status(201)
-      .json(
-        await db.property.create({
-          data: {
-            ...property.parse(req.body),
-            ownerId: res.locals.session.user.id,
-          },
-        }),
-      ),
+    res.status(201).json(
+      await db.property.create({
+        data: {
+          ...property.parse(req.body),
+          ownerId: res.locals.session.user.id,
+        },
+      }),
+    ),
   );
   r.patch("/properties/:id", async (req, res) =>
     res.json(
@@ -258,21 +261,19 @@ export function routes(db: PrismaClient) {
   );
   r.post("/properties/:id/units", async (req, res) => {
     const data = unit.parse(req.body);
-    res
-      .status(201)
-      .json(
-        await db.unit.create({
-          data: {
-            ...data,
-            property: {
-              connect: {
-                id: uuid.parse(req.params.id),
-                ownerId: res.locals.session.user.id,
-              },
+    res.status(201).json(
+      await db.unit.create({
+        data: {
+          ...data,
+          property: {
+            connect: {
+              id: uuid.parse(req.params.id),
+              ownerId: res.locals.session.user.id,
             },
           },
-        }),
-      );
+        },
+      }),
+    );
   });
   r.patch("/units/:id", async (req, res) =>
     res.json(

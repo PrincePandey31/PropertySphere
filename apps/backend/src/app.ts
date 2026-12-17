@@ -1,3 +1,4 @@
+import { DomainError } from "./lifecycle-rules.js";
 import { routes } from "./routes.js";
 import { PrismaClient } from "@prisma/client";
 import { ZodError } from "zod";
@@ -57,15 +58,13 @@ export function createApp(deps: Dependencies, db?: PrismaClient) {
       probe(deps.redis),
     ]);
     const ready = database && redis;
-    res
-      .status(ready ? 200 : 503)
-      .json({
-        status: ready ? "ready" : "not_ready",
-        dependencies: { database, redis },
-      });
+    res.status(ready ? 200 : 503).json({
+      status: ready ? "ready" : "not_ready",
+      dependencies: { database, redis },
+    });
   });
   app.get("/api/v1", (_req, res) => {
-    res.json({ name: "PropertySphere", version: "0.2.0", phase: 2 });
+    res.json({ name: "PropertySphere", version: "0.3.0", phase: 3 });
   });
   if (db) app.use("/api/v1", routes(db));
   app.use((_req, res) => {
@@ -74,16 +73,26 @@ export function createApp(deps: Dependencies, db?: PrismaClient) {
       .json({ error: { code: "NOT_FOUND", message: "Route not found" } });
   });
   const errors: ErrorRequestHandler = (err, _req, res, _next) => {
+    if (err instanceof DomainError) {
+      res.status(err.status).json({ error: { code: err.code } });
+      return;
+    }
+    if (
+      err?.code === "P2034" ||
+      (typeof err?.message === "string" &&
+        err.message.includes("active_lease_no_overlap"))
+    ) {
+      res.status(409).json({ error: { code: "CONFLICT" } });
+      return;
+    }
     if (err instanceof ZodError) {
       res.status(400).json({ error: { code: "INVALID_INPUT" } });
       return;
     }
     if (["P2025", "P2002", "P2003", "P2018"].includes(err?.code)) {
-      res
-        .status(err.code === "P2002" ? 409 : 404)
-        .json({
-          error: { code: err.code === "P2002" ? "CONFLICT" : "NOT_FOUND" },
-        });
+      res.status(err.code === "P2002" ? 409 : 404).json({
+        error: { code: err.code === "P2002" ? "CONFLICT" : "NOT_FOUND" },
+      });
       return;
     }
     const invalid =

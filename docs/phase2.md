@@ -18,7 +18,7 @@ Prefix every path with http://127.0.0.1:5286/api/v1. POST /auth/login accepts em
 | GET /listings | All signed-in roles see published available inventory without current active leases. |
 | GET /documents/{id} | Metadata for admin, property owner or current lease tenant. Storage keys are withheld. File streaming follows in Phase 5. |
 
-Collection queries accept page and limit (default 20, maximum 50). Use archive and offline states to retain history. Inquiry, visit, application, lease, rent, payment and maintenance operations belong to Phase 3. Assessment 02 therefore continues there.
+Collection queries accept page and limit (default 20, maximum 50). Use archive and offline states to retain history. The rental lifecycle routes are documented in [Phase 3](phase3.md).
 
 ## Git
 
