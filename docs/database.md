@@ -39,3 +39,12 @@ Prisma schema is the typed ORM model. The SQL migration contains constraints out
 - Seed uses an atomic transaction and avoids overwriting existing demo rows. Rerun only on development or CI databases.
 
 For migrations, create a new reviewed SQL migration and preserve the custom constraints and triggers. Test migration from an empty database and a copy of the previous schema; do not rewrite applied migrations. Avoid cascading deletes or schema reset on existing data.
+
+## Phase 3 migration notes
+
+- ApplicationStatus.CLOSED preserves historical applications while releasing the partial-index slot after an ended or cancelled lease.
+- RentalApplication.sourceInquiryId optionally references the converted inquiry and is unique. Conversion verifies the applicant and listing and closes the inquiry atomically.
+- LeaseRenewal stores the previous exclusive end date, offered new end date, accepted timestamp, and status. A partial unique index limits each lease to one open offer.
+- An additional partial unique index prevents duplicate scheduled visits for the same listing, prospect and timestamp.
+- Lifecycle transactions use serializable isolation with bounded retries on write conflicts alongside the existing lease exclusion constraint.
+- The original two migrations remain byte-for-byte unchanged. The new migration adds the enum value in a separate migration before using it and closes applications associated with historic ended or cancelled leases.

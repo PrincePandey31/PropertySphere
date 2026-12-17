@@ -32,6 +32,7 @@ enum ApplicationStatus {
   APPROVED
   REJECTED
   WITHDRAWN
+  CLOSED
 }
 
 enum LeaseStatus {
@@ -84,6 +85,7 @@ enum PaymentStatus {
 }
 
 model User {
+  sessions Session[]
   id           String      @id @default(uuid()) @db.Uuid
   email        String      @unique
   displayName  String
@@ -196,6 +198,7 @@ model Inquiry {
   createdAt   DateTime @default(now())
   listing     Listing @relation(fields: [listingId], references: [id], onDelete: Restrict)
   prospect    User @relation(fields: [prospectId], references: [id], onDelete: Restrict)
+  application RentalApplication?
   @@index([listingId, status])
   @@index([prospectId])
 }
@@ -216,6 +219,8 @@ model RentalApplication {
   id         String @id @default(uuid()) @db.Uuid
   unitId     String @db.Uuid
   applicantId String @db.Uuid
+  sourceInquiryId String? @unique @db.Uuid
+  sourceInquiry Inquiry? @relation(fields: [sourceInquiryId], references: [id], onDelete: Restrict)
   status     ApplicationStatus @default(SUBMITTED)
   createdAt  DateTime @default(now())
   decidedAt  DateTime?
@@ -241,6 +246,7 @@ model Lease {
   unit          Unit @relation(fields: [unitId], references: [id], onDelete: Restrict)
   tenant        User @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   application   RentalApplication @relation(fields: [applicationId, unitId, tenantId], references: [id, unitId, applicantId], onDelete: Restrict, map: "lease_application_identity_fk")
+  renewals      LeaseRenewal[]
   occupants     Occupant[]
   rent          RentSchedule[]
   deposit       Deposit?
@@ -327,4 +333,30 @@ model Document {
   owner       User @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   @@index([leaseId])
   @@index([ownerId])
+}
+
+model Session {
+  digest String @id
+  userId String @db.Uuid
+  expires DateTime
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([userId])
+}
+
+enum RenewalStatus {
+  OFFERED
+  ACCEPTED
+  CANCELLED
+}
+
+model LeaseRenewal {
+  id          String @id @default(uuid()) @db.Uuid
+  leaseId     String @db.Uuid
+  previousEnd DateTime @db.Date
+  newEnd      DateTime @db.Date
+  status      RenewalStatus @default(OFFERED)
+  createdAt   DateTime @default(now())
+  acceptedAt  DateTime?
+  lease       Lease @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+  @@index([leaseId])
 }

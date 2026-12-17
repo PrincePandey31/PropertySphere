@@ -11,14 +11,16 @@
     "db:generate": "dotenv -e ../../.env -- prisma generate",
     "db:migrate": "dotenv -e ../../.env -- prisma migrate deploy",
     "db:seed": "node --import tsx prisma/seed.ts",
-    "test": "vitest run tests/health.test.ts",
-    "test:db": "vitest run tests/database.test.ts"
+    "test": "vitest run tests/health.test.ts tests/lifecycle-rules.test.ts",
+    "test:db": "vitest run tests/database.test.ts tests/access.test.ts tests/lifecycle.test.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
     "dotenv": "^16.6.1",
     "express": "^5.2.1",
-    "redis": "^5.0.0"
+    "express-rate-limit": "^8.7.6",
+    "redis": "^5.0.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",

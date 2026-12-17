@@ -1,7 +1,275 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root { color-scheme: light; }
-body { background: #f4f7f5; color: #192b27; font-family: Arial, Helvetica, sans-serif; }
-a { text-underline-offset: 4px; }
+body {
+  margin: 0;
+  background: #f5f6f2;
+  color: #193733;
+  font:
+    15px/1.55 Arial,
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  border-radius: 9px;
+  padding: 10px 15px;
+}
+button {
+  background: #016658;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  background: #204a43;
+  color: white;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+input,
+select {
+  display: block;
+  background: white;
+  border: 1px solid #cbd6d0;
+  width: 100%;
+  margin-top: 5px;
+}
+label {
+  display: block;
+  margin: 14px 0;
+  font-size: 14px;
+}
+h1,
+h2,
+h3,
+.brand {
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+h1 {
+  font-size: clamp(38px, 5vw, 74px);
+  margin: 14px 0;
+}
+h2 {
+  font-size: 32px;
+  margin: 8px 0;
+}
+h3 {
+  font-size: 23px;
+  margin: 10px 0;
+}
+small {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-weight: bold;
+  color: #167766;
+}
+p {
+  margin: 12px 0;
+  color: #596f69;
+}
+strong {
+  font-size: 21px;
+}
+.brand b {
+  font-size: 30px;
+  color: #cdf294;
+}
+aside,
+.login section,
+.hero {
+  background: #123c36;
+  color: white;
+}
+aside p,
+.login section p,
+.hero p {
+  color: #d5e7dc;
+}
+section small,
+.hero small {
+  color: #cbef99;
+}
+.login,
+.shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 245px 1fr;
+}
+.login {
+  grid-template-columns: 1fr 1fr;
+  background: white;
+}
+.login section {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 9%;
+  background:
+    radial-gradient(ellipse at 100% 110%, #488076, transparent 60%), #123c36;
+}
+.login form {
+  width: min(80%, 390px);
+  margin: auto;
+  padding: 36px 0;
+}
+.login button {
+  width: 100%;
+  margin-top: 15px;
+}
+aside {
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+nav {
+  flex: 1;
+}
+nav button {
+  display: block;
+  background: transparent;
+  color: #d0e0da;
+  width: 100%;
+  text-align: left;
+  font-weight: normal;
+}
+nav .active {
+  background: #d5f0ac;
+  color: #173d34;
+}
+main {
+  padding: 4vw;
+  min-width: 0;
+}
+header,
+footer,
+.filters,
+.detail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+header {
+  margin-bottom: 30px;
+}
+header div {
+  margin-right: auto;
+}
+footer {
+  margin-top: 18px;
+}
+.detail {
+  justify-content: space-between;
+  border-top: 1px solid #edf1eb;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: 18px;
+}
+.hero,
+article,
+.filters,
+.overlay form {
+  padding: 24px;
+  border-radius: 16px;
+}
+.hero {
+  margin-bottom: 20px;
+  padding: 35px;
+}
+progress {
+  accent-color: #c9ee91;
+  width: 100%;
+}
+article,
+.filters,
+.overlay form {
+  background: white;
+  border: 1px solid #e0e6df;
+  overflow-wrap: anywhere;
+}
+.filters {
+  align-items: end;
+}
+.filters label {
+  flex: 1;
+  min-width: 95px;
+  margin: 0;
+}
+.ghost,
+footer button {
+  background: #e5efea;
+  color: #07584e;
+}
+footer button {
+  font-size: 13px;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #0b292885;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+}
+.overlay > * {
+  width: min(100%, 460px);
+  max-height: 90dvh;
+  overflow: auto;
+}
+[role="alert"] {
+  color: #ab3526;
+}
+a {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .shell,
+  .login {
+    display: block;
+  }
+  aside {
+    gap: 12px;
+    padding: 16px;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+  }
+  nav button {
+    width: auto;
+    white-space: nowrap;
+  }
+  aside > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  aside p {
+    margin: 0;
+  }
+  .login section {
+    gap: 20px;
+    padding: 24px;
+  }
+  .login section > span,
+  .login section p {
+    display: none;
+  }
+  .login form {
+    width: 88%;
+  }
+  main {
+    padding: 24px 16px;
+  }
+}
