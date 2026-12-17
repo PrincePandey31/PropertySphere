@@ -1,3 +1,4 @@
+import { insights } from "./insights.js";
 import { Router } from "express";
 import { lifecycleRoutes } from "./lifecycle.js";
 import { rateLimit } from "express-rate-limit";
@@ -15,6 +16,9 @@ const property = z
   .object({
     name,
     address: name,
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
+    valuation: z.number().positive().max(999999999999).optional(),
     city: name,
     state: name,
     postalCode: z.string().regex(/^\d{6}$/),
@@ -234,6 +238,7 @@ export function routes(db: PrismaClient) {
     if (!doc) return res.sendStatus(404);
     res.json(doc);
   });
+  r.use(insights(db));
   r.use(lifecycleRoutes(db));
   r.use((_, res, next) =>
     res.locals.session.user.role === "OWNER" ? next() : res.sendStatus(403),
@@ -242,7 +247,11 @@ export function routes(db: PrismaClient) {
     res.status(201).json(
       await db.property.create({
         data: {
-          ...property.parse(req.body),
+          ...property
+            .refine(
+              (x) => (x.latitude === undefined) === (x.longitude === undefined),
+            )
+            .parse(req.body),
           ownerId: res.locals.session.user.id,
         },
       }),
@@ -255,7 +264,12 @@ export function routes(db: PrismaClient) {
           id: uuid.parse(req.params.id),
           ownerId: res.locals.session.user.id,
         },
-        data: property.partial().parse(req.body),
+        data: property
+          .partial()
+          .refine(
+            (x) => (x.latitude === undefined) === (x.longitude === undefined),
+          )
+          .parse(req.body),
       }),
     ),
   );

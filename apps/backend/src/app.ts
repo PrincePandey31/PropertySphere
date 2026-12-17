@@ -64,7 +64,7 @@ export function createApp(deps: Dependencies, db?: PrismaClient) {
     });
   });
   app.get("/api/v1", (_req, res) => {
-    res.json({ name: "PropertySphere", version: "0.3.0", phase: 3 });
+    res.json({ name: "PropertySphere", version: "0.4.0", phase: 4 });
   });
   if (db) app.use("/api/v1", routes(db));
   app.use((_req, res) => {
