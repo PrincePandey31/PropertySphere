@@ -534,6 +534,7 @@ export function lifecycleRoutes(db: PrismaClient) {
           l.status === "DRAFT" && l.endsOn > nowDay(),
           "LEASE_NOT_SIGNABLE",
         );
+        ensure((await tx.signatureEnvelope.count({where:{leaseId:id}}))===0, "SIGNATURE_ENVELOPE_REQUIRED");
         return tx.lease.update({
           where: { id, status: "DRAFT" },
           data: { status: "SIGNED", signedAt: new Date() },

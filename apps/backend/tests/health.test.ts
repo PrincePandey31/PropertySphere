@@ -33,7 +33,7 @@ describe("Phase 1 service contract", () => {
     expect(response.status).toBe(503);
   });
   it("exposes the versioned API root", async () => {
-    expect((await request(createApp({ database: ok, redis: ok })).get("/api/v1")).body.phase).toBe(4);
+    expect((await request(createApp({ database: ok, redis: ok })).get("/api/v1")).body.phase).toBe(5);
   });
   it("returns a safe not-found error", async () => {
     expect((await request(createApp({ database: ok, redis: ok })).get("/missing")).body.error.code).toBe("NOT_FOUND");
