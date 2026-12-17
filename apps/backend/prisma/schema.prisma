@@ -84,6 +84,7 @@ enum PaymentStatus {
 }
 
 model User {
+  sessions Session[]
   id           String      @id @default(uuid()) @db.Uuid
   email        String      @unique
   displayName  String
@@ -327,4 +328,12 @@ model Document {
   owner       User @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   @@index([leaseId])
   @@index([ownerId])
+}
+
+model Session {
+  digest String @id
+  userId String @db.Uuid
+  expires DateTime
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([userId])
 }

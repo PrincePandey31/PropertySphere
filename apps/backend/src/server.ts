@@ -15,7 +15,7 @@ void cache.connect().catch(() => console.error(JSON.stringify({ service: "redis"
 const app = createApp({
   database: () => prisma.$queryRaw`SELECT 1`,
   redis: () => cache.isReady ? cache.ping() : Promise.reject(new Error("Redis unavailable")),
-});
+},prisma);
 const server = app.listen(port, host, () => console.log(JSON.stringify({ event: "listening", host, port })));
 let stopping = false;
 async function shutdown() {

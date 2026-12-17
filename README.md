@@ -1,4 +1,7 @@
 # PropertySphere
+ 
+**Phase 2 update** — See [current setup and API guide](docs/phase2.md). The remaining sections record the original Phase 1 baseline.
+
 
 Property listings, rental lifecycle and facility management platform. This repository contains Phase 1 of the eight-phase educational implementation, using only synthetic data.
 

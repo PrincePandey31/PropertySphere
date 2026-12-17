@@ -25,7 +25,7 @@ export default async function Home() {
     </header>
     <section className="mx-auto max-w-5xl px-6 py-16">
       <div className="rounded-2xl bg-[#163b32] px-8 py-10 text-white sm:px-12">
-        <p className="mb-4 text-sm text-emerald-100">Phase 1 · Project foundation</p>
+        <p className="mb-4 text-sm text-emerald-100">Phase 2 · Property API</p>
         <h1 className="max-w-xl text-4xl font-semibold tracking-tight sm:text-5xl">Manage property with confidence.</h1>
         <p className="mt-5 max-w-lg text-emerald-100">PropertySphere will connect property listings, rental operations and facilities in one workspace.</p>
       </div>
@@ -38,7 +38,7 @@ export default async function Home() {
           <div key={label} className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
             <dt>{label}</dt><dd className={running ? "text-emerald-800" : "text-amber-800"}>{running ? "Online" : "Unavailable"}</dd>
           </div>)}</dl>
-        <p className="mt-5 text-sm text-slate-600">Reload this page after starting local services. Role-based sign-in and property workflows arrive in later phases.</p>
+        <p className="mt-5 text-sm text-slate-600">Reload this page after starting local services. Use the Phase 2 PowerShell probe to test owner sign-in.</p>
       </div>
     </section>
   </main>;
