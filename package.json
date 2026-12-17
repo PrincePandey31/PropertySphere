@@ -1,0 +1,18 @@
+{
+  "name": "propertysphere",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/backend", "apps/frontend"],
+  "engines": {"node": ">=22.12.0"},
+  "scripts": {
+    "dev:api": "npm run dev -w @propertysphere/backend",
+    "dev:web": "npm run dev -w @propertysphere/frontend",
+    "db:generate": "npm run db:generate -w @propertysphere/backend",
+    "db:migrate": "npm run db:migrate -w @propertysphere/backend",
+    "db:seed": "npm run db:seed -w @propertysphere/backend",
+    "test:db": "npm run test:db -w @propertysphere/backend",
+    "test": "npm run test -w @propertysphere/backend",
+    "typecheck": "npm run typecheck --workspaces",
+    "build": "npm run build --workspaces"
+  }
+}
